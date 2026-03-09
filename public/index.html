@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>x402 Paywall Demo</title>
+    <style>
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        margin: 0;
+        background: #0b1220;
+        color: #e5e7eb;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      .card {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      button {
+        border: 1px solid #374151;
+        background: #2563eb;
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #030712;
+        border: 1px solid #1f2937;
+        border-radius: 10px;
+        padding: 12px;
+        min-height: 120px;
+      }
+      .muted {
+        color: #94a3b8;
+      }
+      code {
+        color: #93c5fd;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>x402 Web Paywall Demo</h1>
+      <p class="muted">
+        This page is public. The endpoint <code>/api/premium-content</code> is x402-protected.
+        Browsers without payment signing should receive HTTP 402 with a
+        <code>payment-required</code> header.
+      </p>
+
+      <div class="card">
+        <button id="btn">Request Premium Content</button>
+        <pre id="out"></pre>
+      </div>
+    </div>
+
+    <script>
+      const out = document.getElementById("out");
+      const btn = document.getElementById("btn");
+
+      function decodePaymentRequired(headerValue) {
+        if (!headerValue) return null;
+        try {
+          return JSON.parse(atob(headerValue));
+        } catch {
+          return null;
+        }
+      }
+
+      btn.addEventListener("click", async () => {
+        out.textContent = "Requesting /api/premium-content ...";
+        try {
+          const res = await fetch("/api/premium-content");
+          const paymentRequiredRaw = res.headers.get("payment-required");
+          const paymentRequired = decodePaymentRequired(paymentRequiredRaw);
+
+          let bodyText = "";
+          try {
+            bodyText = await res.text();
+          } catch {
+            bodyText = "<no body>";
+          }
+
+          out.textContent = JSON.stringify(
+            {
+              status: res.status,
+              headers: {
+                paymentRequired: paymentRequired || paymentRequiredRaw || null,
+                paymentResponse: res.headers.get("payment-response"),
+              },
+              body: bodyText,
+            },
+            null,
+            2,
+          );
+        } catch (err) {
+          out.textContent = `Request failed: ${err.message || String(err)}`;
+        }
+      });
+    </script>
+  </body>
+</html>

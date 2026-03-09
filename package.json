@@ -1,0 +1,19 @@
+{
+  "name": "x402-web-and-agent-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "agent": "node src/agent.js"
+  },
+  "dependencies": {
+    "@x402/core": "latest",
+    "@x402/evm": "latest",
+    "@x402/express": "latest",
+    "@x402/fetch": "latest",
+    "dotenv": "latest",
+    "express": "latest",
+    "viem": "latest"
+  }
+}
